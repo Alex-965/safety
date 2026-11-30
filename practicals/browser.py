@@ -10,6 +10,7 @@ options = webdriver.ChromeOptions()
 options.add_argument("--window-size=1200,760")
 options.add_argument("--window-position=0,0")
 options.add_argument("--no-first-run")
+options.add_argument("--ozone-platform=x11")
 options.add_argument("--disable-dev-shm-usage")
 options.add_argument("--no-proxy-server")
 options.set_capability("acceptInsecureCerts", False)
@@ -25,5 +26,7 @@ with webdriver.Chrome(service=Service(which("chromedriver")), options=options) a
     evidence["browserVersion"] = driver.capabilities["browserVersion"]
     evidence["acceptInsecureCerts"] = driver.capabilities["acceptInsecureCerts"]
     (out/"browser.json").write_text(json.dumps(evidence, indent=2))
+    driver.save_screenshot(str(out/"page.png"))
+    assert (out/"page.png").stat().st_size > 5000
     subprocess.run(["import","-window","root","-crop","1200x760+0+0","+repage",str(out/"browser.png")],check=True)
 
