@@ -1,0 +1,41 @@
+name: Lab 7 GPG and Lab 8 TLS
+on:
+  push:
+    branches: [labs-7-8-evidence]
+    paths: ['practicals/**', '.github/workflows/labs-7-8.yml']
+permissions:
+  contents: read
+jobs:
+  practical:
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [7, 8]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare terminal and browser capture
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xterm imagemagick xvfb xauth
+          Xvfb :97 -screen 0 1600x2400x24 > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          echo DISPLAY=:97 >> "$GITHUB_ENV"
+      - if: matrix.lab == 7
+        run: bash practicals/pgp.sh
+      - if: matrix.lab == 8
+        run: |
+          sudo apt-get install -y -qq nginx libnss3-tools
+          sudo systemctl stop nginx
+          python -m pip install --quiet selenium
+          bash practicals/tls.sh
+      - run: bash practicals/screens.sh ${{ matrix.lab }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-lab-${{ matrix.lab }}
+          path: evidence/${{ matrix.lab }}/
+          if-no-files-found: warn
+
