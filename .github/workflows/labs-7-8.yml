@@ -29,6 +29,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq nginx libnss3-tools
           sudo systemctl stop nginx
+          python -m venv "$RUNNER_TEMP/tls-browser-env"
+          source "$RUNNER_TEMP/tls-browser-env/bin/activate"
           python -m pip install --quiet selenium
           bash practicals/tls.sh
       - run: bash practicals/screens.sh ${{ matrix.lab }}
